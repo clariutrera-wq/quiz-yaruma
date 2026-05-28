@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz – Salvaguardas Ambientales y Sociales</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+  :root {
+    --verde:    #1a6e3c;
+    --verde-cl: #d4edda;
+    --verde-md: #28a745;
+    --azul:     #1a3a6e;
+    --azul-cl:  #d0e4f7;
+    --dorado:   #c8870a;
+    --dorado-cl:#fff3cd;
+    --rojo:     #c0392b;
+    --rojo-cl:  #fdecea;
+    --gris-cl:  #f4f6fa;
+    --gris:     #6c757d;
+    --blanco:   #ffffff;
+    --sombra:   0 4px 20px rgba(0,0,0,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #e8f5e9 0%, #e3f0fb 100%);
+    min-height: 100vh;
+    padding: 24px 16px;
+    color: #222;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--azul);
+    border-radius: 16px 16px 0 0;
+    padding: 28px 32px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 140px; height: 140px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .header .badge {
+    background: var(--verde-md);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .header .sub {
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ── INTRO CARD ── */
+  .intro-card {
+    background: #fff;
+    border-left: 5px solid var(--verde);
+    padding: 18px 24px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #444;
+  }
+  .intro-card strong { color: var(--azul); }
+
+  /* ── META STRIP ── */
+  .meta-strip {
+    background: var(--dorado-cl);
+    border-left: 5px solid var(--dorado);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #555;
+  }
+  .meta-item span.icon { font-size: 16px; }
+  .meta-item strong { color: var(--azul); }
+
+  /* ── QUIZ BODY ── */
+  .quiz-body {
+    background: #fff;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    margin-bottom: 4px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--gris);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .progress-bar {
+    height: 6px;
+    background: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--verde), var(--verde-md));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    border: 2px solid #e8edf3;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .q-card.answered-correct { border-color: var(--verde-md); }
+  .q-card.answered-wrong   { border-color: var(--rojo); }
+
+  .q-header {
+    background: var(--gris-cl);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #e0e6ee;
+  }
+  .q-num {
+    background: var(--azul);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .q-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1a1a2e;
+    line-height: 1.45;
+  }
+
+  .q-options {
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  /* ── OPTION ── */
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 2px solid #dce3ec;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fff;
+    position: relative;
+  }
+  .option:hover:not(.locked) {
+    border-color: var(--azul);
+    background: var(--azul-cl);
+  }
+  .option input[type="radio"] {
+    accent-color: var(--azul);
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .option label {
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    flex: 1;
+    color: #333;
+  }
+  .option.selected {
+    border-color: var(--azul);
+    background: var(--azul-cl);
+  }
+  .option.correct-ans {
+    border-color: var(--verde-md);
+    background: var(--verde-cl);
+  }
+  .option.correct-ans label { color: var(--verde); font-weight: 600; }
+  .option.wrong-ans {
+    border-color: var(--rojo);
+    background: var(--rojo-cl);
+  }
+  .option.wrong-ans label { color: var(--rojo); font-weight: 600; }
+  .option.locked { cursor: default; pointer-events: none; }
+
+  .result-icon {
+    display: none;
+    font-size: 16px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .correct-ans .result-icon,
+  .wrong-ans   .result-icon { display: block; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    display: none;
+    margin: 2px 18px 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .feedback.correct {
+    background: var(--verde-cl);
+    border-left: 4px solid var(--verde-md);
+    color: var(--verde);
+  }
+  .feedback.incorrect {
+    background: var(--rojo-cl);
+    border-left: 4px solid var(--rojo);
+    color: var(--rojo);
+  }
+  .feedback strong { display: block; margin-bottom: 3px; font-size: 13px; }
+
+  /* ── SUBMIT ── */
+  .submit-wrap {
+    text-align: center;
+    padding-top: 4px;
+  }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--verde), #218f4d);
+    color: #fff;
+    border: none;
+    padding: 14px 42px;
+    border-radius: 50px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(26,110,60,0.35);
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(26,110,60,0.45); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled {
+    background: #aaa;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-retry {
+    background: linear-gradient(135deg, var(--azul), #2a5298);
+    color: #fff;
+    border: none;
+    padding: 13px 36px;
+    border-radius: 50px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(26,58,110,0.3);
+    transition: all 0.2s;
+    margin-top: 12px;
+  }
+  .btn-retry:hover { transform: translateY(-2px); }
+
+  .warning {
+    color: var(--rojo);
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 8px;
+    display: none;
+  }
+
+  /* ── RESULT PANEL ── */
+  .result-panel {
+    display: none;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+  }
+  .result-header {
+    padding: 28px 24px 20px;
+    text-align: center;
+  }
+  .result-header.pass  { background: var(--verde);  }
+  .result-header.fail  { background: var(--rojo);   }
+  .result-emoji { font-size: 52px; margin-bottom: 8px; }
+  .result-title {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .result-sub {
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+  }
+  .result-score-box {
+    background: rgba(255,255,255,0.18);
+    border-radius: 10px;
+    padding: 14px 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .score-num {
+    color: #fff;
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .score-label {
+    color: rgba(255,255,255,0.9);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    line-height: 1.4;
+  }
+  .result-body {
+    background: #fff;
+    padding: 22px 28px;
+  }
+  .result-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .rb-item {
+    text-align: center;
+    padding: 14px 8px;
+    border-radius: 10px;
+  }
+  .rb-item.correct { background: var(--verde-cl); }
+  .rb-item.wrong   { background: var(--rojo-cl); }
+  .rb-item.pct     { background: var(--dorado-cl); }
+  .rb-num {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .rb-item.correct .rb-num { color: var(--verde); }
+  .rb-item.wrong   .rb-num { color: var(--rojo); }
+  .rb-item.pct     .rb-num { color: var(--dorado); }
+  .rb-lbl { font-size: 11px; color: #666; font-weight: 600; }
+
+  .result-msg {
+    background: var(--gris-cl);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #444;
+    border-left: 4px solid var(--azul);
+  }
+  .result-msg strong { color: var(--azul); }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: var(--azul);
+    border-radius: 0 0 16px 16px;
+    padding: 14px 24px;
+    text-align: center;
+    color: rgba(255,255,255,0.7);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="badge">📝 Evaluación</div>
+    <h1>Quiz sobre Salvaguardas<br>Ambientales y Sociales</h1>
+    <p class="sub">¡Es momento de validar tus competencias!</p>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro-card">
+    Como defensores del territorio, nuestra labor no solo se limita a proteger los recursos naturales; nuestra mayor fortaleza radica en cómo gestionamos la relación con las poblaciones que habitan y colindan con las áreas protegidas.<br><br>
+    Las <strong>Salvaguardas Ambientales y Sociales</strong> son la herramienta estratégica y legal que garantiza que nuestras acciones respeten los derechos humanos, promuevan la gobernanza transparente y legítima, y actúen como un escudo protector para ti como funcionario.
+  </div>
+
+  <!-- META -->
+  <div class="meta-strip">
+    <div class="meta-item"><span class="icon">❓</span><span><strong>5 preguntas</strong> de selección simple</span></div>
+    <div class="meta-item"><span class="icon">✅</span><span>Aprobar con <strong>mínimo 4/5 (80%)</strong></span></div>
+    <div class="meta-item"><span class="icon">🔁</span><span><strong>2 intentos</strong> permitidos</span></div>
+    <div class="meta-item"><span class="icon">💡</span><span>Lee cada enunciado con atención</span></div>
+  </div>
+
+  <!-- QUIZ BODY -->
+  <div class="quiz-body" id="quizBody">
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progreso</span>
+        <span id="progressText">0 de 5 respondidas</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="q-card" id="card-0">
+      <div class="q-header">
+        <span class="q-num">Pregunta 1</span>
+        <span class="q-text">¿Cuál es el propósito fundamental de las salvaguardas en el contexto de la conservación?</span>
+      </div>
+      <div class="q-options">
+        <div class="option" id="opt-0-0" onclick="selectOption(0,0)">
+          <input type="radio" name="q0" id="r0-0"><label for="r0-0">Aumentar la cantidad de multas aplicadas a los infractores que pueda surgir en el accionar con las poblaciones locales.</label>
+          <span class="result-icon" id="ri-0-0"></span>
+        </div>
+        <div class="option" id="opt-0-1" onclick="selectOption(0,1)">
+          <input type="radio" name="q0" id="r0-1"><label for="r0-1">Salvaguardar los derechos de la población indígena, afrodescendiente y de comunidades locales.</label>
+          <span class="result-icon" id="ri-0-1"></span>
+        </div>
+        <div class="option" id="opt-0-2" onclick="selectOption(0,2)">
+          <input type="radio" name="q0" id="r0-2"><label for="r0-2">Excluir a las comunidades locales de las áreas protegidas para garantizar la biodiversidad.</label>
+          <span class="result-icon" id="ri-0-2"></span>
+        </div>
+      </div>
+      <div class="feedback" id="fb-0"></div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="q-card" id="card-1">
+      <div class="q-header">
+        <span class="q-num">Pregunta 2</span>
+        <span class="q-text">¿Cuál es el "gran marco de acción" en el que se basan todas las salvaguardas?</span>
+      </div>
+      <div class="q-options">
+        <div class="option" id="opt-1-0" onclick="selectOption(1,0)">
+          <input type="radio" name="q1" id="r1-0"><label for="r1-0">Los códigos penales nacionales.</label>
+          <span class="result-icon" id="ri-1-0"></span>
+        </div>
+        <div class="option" id="opt-1-1" onclick="selectOption(1,1)">
+          <input type="radio" name="q1" id="r1-1"><label for="r1-1">Las normas y tratados internacionales de derechos humanos.</label>
+          <span class="result-icon" id="ri-1-1"></span>
+        </div>
+        <div class="option" id="opt-1-2" onclick="selectOption(1,2)">
+          <input type="radio" name="q1" id="r1-2"><label for="r1-2">Los reglamentos internos de cada área natural protegida.</label>
+          <span class="result-icon" id="ri-1-2"></span>
+        </div>
+      </div>
+      <div class="feedback" id="fb-1"></div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="q-card" id="card-2">
+      <div class="q-header">
+        <span class="q-num">Pregunta 3</span>
+        <span class="q-text">En la dimensión de gobernanza, ¿qué elementos son fundamentales al tomar decisiones?</span>
+      </div>
+      <div class="q-options">
+        <div class="option" id="opt-2-0" onclick="selectOption(2,0)">
+          <input type="radio" name="q2" id="r2-0"><label for="r2-0">La rapidez, el secreto profesional y la autoridad absoluta.</label>
+          <span class="result-icon" id="ri-2-0"></span>
+        </div>
+        <div class="option" id="opt-2-1" onclick="selectOption(2,1)">
+          <input type="radio" name="q2" id="r2-1"><label for="r2-1">La transparencia, la participación, la rendición de cuentas y la documentación rigurosa.</label>
+          <span class="result-icon" id="ri-2-1"></span>
+        </div>
+        <div class="option" id="opt-2-2" onclick="selectOption(2,2)">
+          <input type="radio" name="q2" id="r2-2"><label for="r2-2">El uso de un lenguaje técnico complejo para demostrar conocimiento.</label>
+          <span class="result-icon" id="ri-2-2"></span>
+        </div>
+      </div>
+      <div class="feedback" id="fb-2"></div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="q-card" id="card-3">
+      <div class="q-header">
+        <span class="q-num">Pregunta 4</span>
+        <span class="q-text">Si un guardaparque encuentra a una comunidad extrayendo recursos en zona prohibida, ¿cuál es la acción correcta aplicando salvaguardas?</span>
+      </div>
+      <div class="q-options">
+        <div class="option" id="opt-3-0" onclick="selectOption(3,0)">
+          <input type="radio" name="q3" id="r3-0"><label for="r3-0">Increpar a los pobladores y exigirles que se retiren inmediatamente sin dar explicaciones.</label>
+          <span class="result-icon" id="ri-3-0"></span>
+        </div>
+        <div class="option" id="opt-3-1" onclick="selectOption(3,1)">
+          <input type="radio" name="q3" id="r3-1"><label for="r3-1">Explicar los argumentos de la prohibición de manera clara y abrir canales para quejas o preocupaciones.</label>
+          <span class="result-icon" id="ri-3-1"></span>
+        </div>
+        <div class="option" id="opt-3-2" onclick="selectOption(3,2)">
+          <input type="radio" name="q3" id="r3-2"><label for="r3-2">Ignorar la infracción para evitar conflictos con la comunidad.</label>
+          <span class="result-icon" id="ri-3-2"></span>
+        </div>
+      </div>
+      <div class="feedback" id="fb-3"></div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="q-card" id="card-4">
+      <div class="q-header">
+        <span class="q-num">Pregunta 5</span>
+        <span class="q-text">¿Cuál es el beneficio directo para un guardaparque al aplicar salvaguardas y documentar sus procesos?</span>
+      </div>
+      <div class="q-options">
+        <div class="option" id="opt-4-0" onclick="selectOption(4,0)">
+          <input type="radio" name="q4" id="r4-0"><label for="r4-0">Terminar su jornada laboral más rápido.</label>
+          <span class="result-icon" id="ri-4-0"></span>
+        </div>
+        <div class="option" id="opt-4-1" onclick="selectOption(4,1)">
+          <input type="radio" name="q4" id="r4-1"><label for="r4-1">Obtener mayor seguridad, respeto y legitimidad ante la población y otros actores.</label>
+          <span class="result-icon" id="ri-4-1"></span>
+        </div>
+        <div class="option" id="opt-4-2" onclick="selectOption(4,2)">
+          <input type="radio" name="q4" id="r4-2"><label for="r4-2">Recibir un bono económico por cada informe documentado.</label>
+          <span class="result-icon" id="ri-4-2"></span>
+        </div>
+      </div>
+      <div class="feedback" id="fb-4"></div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-wrap">
+      <button class="btn-submit" id="btnSubmit" onclick="submitQuiz()">
+        📤 Enviar mis respuestas
+      </button>
+      <p class="warning" id="warning">⚠️ Por favor responde todas las preguntas antes de enviar.</p>
+    </div>
+
+    <!-- RESULT PANEL (hidden initially) -->
+    <div class="result-panel" id="resultPanel">
+      <div class="result-header" id="resultHeader">
+        <div class="result-emoji" id="resultEmoji"></div>
+        <div class="result-title" id="resultTitle"></div>
+        <div class="result-sub"  id="resultSub"></div>
+        <div class="result-score-box">
+          <div class="score-num" id="scoreNum"></div>
+          <div class="score-label">preguntas<br>correctas<br>de 5</div>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="result-breakdown">
+          <div class="rb-item correct">
+            <div class="rb-num" id="rbCorrect">0</div>
+            <div class="rb-lbl">✅ Correctas</div>
+          </div>
+          <div class="rb-item wrong">
+            <div class="rb-num" id="rbWrong">0</div>
+            <div class="rb-lbl">❌ Incorrectas</div>
+          </div>
+          <div class="rb-item pct">
+            <div class="rb-num" id="rbPct">0%</div>
+            <div class="rb-lbl">📊 Calificación</div>
+          </div>
+        </div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div style="text-align:center; margin-top:16px;" id="retryWrap"></div>
+      </div>
+    </div>
+
+  </div><!-- /quiz-body -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    💡 "Aplicar salvaguardas no es un proceso administrativo; es la base para construir confianza, mitigar conflictos y asegurar que la conservación avance de la mano con las comunidades locales."
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  // ── DATA ──────────────────────────────────────────────────────────────────
+  const CORRECT = [1, 1, 1, 1, 1]; // index of correct option (0-based) for each question
+
+  const FEEDBACK = [
+    {
+      correct: "✅ ¡Correcto! Las salvaguardas existen precisamente para proteger los derechos de las poblaciones indígenas, afrodescendientes y comunidades locales. No son herramientas sancionatorias ni de exclusión, sino de reconocimiento y participación.",
+      wrong: [
+        "❌ Incorrecto. Las salvaguardas no tienen como propósito aumentar multas ni sanciones. Su función central es proteger y reconocer los derechos de las poblaciones indígenas, afrodescendientes y comunidades locales.",
+        "❌ Incorrecto. Las salvaguardas promueven exactamente lo contrario: la inclusión y participación de las comunidades. Excluir a las comunidades va en contra de los principios fundamentales de las salvaguardas."
+      ]
+    },
+    {
+      correct: "✅ ¡Correcto! El gran marco de acción de todas las salvaguardas son las normas y tratados internacionales de derechos humanos. Estos establecen estándares universales que van más allá de la legislación nacional o los reglamentos internos.",
+      wrong: [
+        "❌ Incorrecto. Los códigos penales nacionales varían por país y no constituyen el marco universal de las salvaguardas. El fundamento son los tratados y normas internacionales de derechos humanos.",
+        "❌ Incorrecto. Los reglamentos internos son instrumentos locales. El gran marco de acción son las normas y tratados internacionales de derechos humanos, que tienen un alcance y legitimidad universal."
+      ]
+    },
+    {
+      correct: "✅ ¡Correcto! En gobernanza, los cuatro pilares fundamentales son: transparencia (información abierta), participación (voces incluidas), rendición de cuentas (responsabilidad por las decisiones) y documentación rigurosa (registro claro de procesos).",
+      wrong: [
+        "❌ Incorrecto. La rapidez, el secreto y la autoridad absoluta son contrarios a los principios de gobernanza. Una buena gobernanza requiere transparencia, participación ciudadana y rendición de cuentas.",
+        "❌ Incorrecto. El lenguaje técnico complejo excluye a las comunidades y contradice el principio de participación. La gobernanza exige comunicación clara, transparente e inclusiva."
+      ]
+    },
+    {
+      correct: "✅ ¡Correcto! Esta es la actuación que corresponde a un guardaparque que aplica salvaguardas: explicar con claridad, dialogar y abrir canales institucionales para gestionar preocupaciones. El diálogo es el primer instrumento.",
+      wrong: [
+        "❌ Incorrecto. Increpar sin explicar vulnera los derechos de las personas y puede escalar el conflicto. Las salvaguardas exigen diálogo, explicación clara de la normativa y apertura a preocupaciones.",
+        "❌ Incorrecto. Ignorar la infracción no protege el territorio ni a las comunidades. La acción correcta es abordar la situación con diálogo, transparencia y apertura a quejas o consultas."
+      ]
+    },
+    {
+      correct: "✅ ¡Correcto! Documentar y aplicar salvaguardas le otorga al guardaparque seguridad jurídica, respaldo institucional, respeto comunitario y legitimidad ante todas las partes. Es su escudo protector como funcionario.",
+      wrong: [
+        "❌ Incorrecto. El propósito de aplicar salvaguardas no es reducir el tiempo de trabajo, sino construir relaciones legítimas con las comunidades y actuar con respaldo jurídico e institucional.",
+        "❌ Incorrecto. No existe un bono económico por documentar. El beneficio real es la seguridad, el respeto y la legitimidad que el guardaparque gana ante la comunidad y las instituciones."
+      ]
+    }
+  ];
+
+  // ── STATE ─────────────────────────────────────────────────────────────────
+  let selected   = [null, null, null, null, null];
+  let submitted  = false;
+  let attempts   = 0;
+  const MAX_ATT  = 2;
+
+  // ── SELECT OPTION ─────────────────────────────────────────────────────────
+  function selectOption(q, opt) {
+    if (submitted) return;
+    selected[q] = opt;
+
+    // Update radio
+    document.querySelector(`input[name="q${q}"]`).checked = false;
+    document.getElementById(`r${q}-${opt}`).checked = true;
+
+    // Visual
+    for (let i = 0; i < 3; i++) {
+      const el = document.getElementById(`opt-${q}-${i}`);
+      el.classList.toggle("selected", i === opt);
+    }
+    updateProgress();
+  }
+
+  // ── PROGRESS ──────────────────────────────────────────────────────────────
+  function updateProgress() {
+    const answered = selected.filter(s => s !== null).length;
+    document.getElementById("progressText").textContent = `${answered} de 5 respondidas`;
+    document.getElementById("progressFill").style.width = `${(answered / 5) * 100}%`;
+  }
+
+  // ── SUBMIT ────────────────────────────────────────────────────────────────
+  function submitQuiz() {
+    // Check all answered
+    if (selected.includes(null)) {
+      const warn = document.getElementById("warning");
+      warn.style.display = "block";
+      // Highlight unanswered
+      selected.forEach((s, i) => {
+        if (s === null) {
+          document.getElementById(`card-${i}`).style.border = "2px solid #c0392b";
+        }
+      });
+      return;
+    }
+
+    submitted = true;
+    attempts++;
+    document.getElementById("warning").style.display = "none";
+    document.getElementById("btnSubmit").disabled = true;
+
+    let correct = 0;
+
+    selected.forEach((ans, q) => {
+      const isCorrect = ans === CORRECT[q];
+      if (isCorrect) correct++;
+
+      const card = document.getElementById(`card-${q}`);
+      card.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+      card.style.border = "";
+
+      // Lock all options
+      for (let i = 0; i < 3; i++) {
+        const opt = document.getElementById(`opt-${q}-${i}`);
+        opt.classList.add("locked");
+        if (i === CORRECT[q]) {
+          opt.classList.add("correct-ans");
+          document.getElementById(`ri-${q}-${i}`).textContent = "✅";
+        }
+        if (i === ans && !isCorrect) {
+          opt.classList.add("wrong-ans");
+          document.getElementById(`ri-${q}-${i}`).textContent = "❌";
+        }
+      }
+
+      // Feedback
+      const fb = document.getElementById(`fb-${q}`);
+      fb.style.display = "block";
+      if (isCorrect) {
+        fb.className = "feedback correct";
+        fb.innerHTML = `<strong>¡Respuesta correcta!</strong>${FEEDBACK[q].correct.replace("✅ ¡Correcto! ", "")}`;
+      } else {
+        fb.className = "feedback incorrect";
+        // Find which wrong index
+        const wrongIdx = ans < CORRECT[q] ? ans : ans - 1;
+        const wrongMsg = FEEDBACK[q].wrong[wrongIdx] || FEEDBACK[q].wrong[0];
+        fb.innerHTML = `<strong>Respuesta incorrecta.</strong>${wrongMsg.replace("❌ Incorrecto. ", "")}`;
+      }
+    });
+
+    // Show results
+    showResult(correct);
+
+    // Scroll to result
+    setTimeout(() => {
+      document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
+  }
+
+  // ── SHOW RESULT ───────────────────────────────────────────────────────────
+  function showResult(correct) {
+    const pct    = Math.round((correct / 5) * 100);
+    const pass   = correct >= 4;
+    const panel  = document.getElementById("resultPanel");
+    panel.style.display = "block";
+
+    document.getElementById("resultHeader").className = `result-header ${pass ? "pass" : "fail"}`;
+    document.getElementById("resultEmoji").textContent = pass ? "🏆" : "📚";
+    document.getElementById("resultTitle").textContent = pass ? "¡Evaluación Aprobada!" : "Evaluación No Aprobada";
+    document.getElementById("resultSub").textContent   = pass
+      ? "Demostraste dominio de las salvaguardas ambientales y sociales."
+      : "Necesitas reforzar algunos conceptos del módulo.";
+    document.getElementById("scoreNum").textContent    = correct;
+    document.getElementById("rbCorrect").textContent   = correct;
+    document.getElementById("rbWrong").textContent     = 5 - correct;
+    document.getElementById("rbPct").textContent       = pct + "%";
+
+    // Message
+    let msg = "";
+    if (pass) {
+      msg = `<strong>¡Excelente trabajo!</strong> Obtuviste ${correct} de 5 respuestas correctas (${pct}%). Demostraste comprensión sólida de los principios de derechos humanos, gobernanza y protocolos de actuación en campo. Estás listo para aplicar salvaguardas en el territorio con seguridad y legitimidad.`;
+    } else if (correct === 3) {
+      msg = `<strong>Muy cerca.</strong> Obtuviste ${correct} de 5 respuestas correctas (${pct}%). Tienes bases sólidas, pero necesitas reforzar algunos conceptos clave. Revisa el feedback de las preguntas incorrectas y vuelve a intentarlo.`;
+    } else {
+      msg = `<strong>Necesitas reforzar.</strong> Obtuviste ${correct} de 5 respuestas correctas (${pct}%). Te recomendamos revisar con cuidado los temas de gobernanza, derechos humanos y protocolos de actuación antes de volver a intentar la evaluación.`;
+    }
+    document.getElementById("resultMsg").innerHTML = msg;
+
+    // Retry button
+    const retryWrap = document.getElementById("retryWrap");
+    if (!pass && attempts < MAX_ATT) {
+      retryWrap.innerHTML = `<button class="btn-retry" onclick="retryQuiz()">🔄 Intentar de nuevo (intento ${attempts + 1} de ${MAX_ATT})</button>`;
+    } else if (!pass && attempts >= MAX_ATT) {
+      retryWrap.innerHTML = `<p style="color:#c0392b;font-size:13px;font-weight:600;margin-top:8px;">Has utilizado todos tus intentos. Revisa el contenido del módulo y contacta a tu facilitador.</p>`;
+    }
+  }
+
+  // ── RETRY ─────────────────────────────────────────────────────────────────
+  function retryQuiz() {
+    submitted = false;
+    selected  = [null, null, null, null, null];
+
+    // Reset cards
+    for (let q = 0; q < 5; q++) {
+      const card = document.getElementById(`card-${q}`);
+      card.className = "q-card";
+      card.style.border = "";
+
+      for (let i = 0; i < 3; i++) {
+        const opt = document.getElementById(`opt-${q}-${i}`);
+        opt.className = "option";
+        document.getElementById(`r${q}-${i}`).checked = false;
+        document.getElementById(`ri-${q}-${i}`).textContent = "";
+      }
+
+      const fb = document.getElementById(`fb-${q}`);
+      fb.style.display = "none";
+      fb.className = "feedback";
+      fb.innerHTML = "";
+    }
+
+    // Reset submit
+    document.getElementById("btnSubmit").disabled = false;
+    document.getElementById("resultPanel").style.display = "none";
+    document.getElementById("warning").style.display = "none";
+    updateProgress();
+
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Init
+  updateProgress();
+</script>
+</body>
+</html>
